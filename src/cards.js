@@ -4,6 +4,7 @@ const rk=c=>c===52?0:c%13+1,RN=['','A','2','3','4','5','6','7','8','9','10','J',
 const suit=s=>`<svg viewBox="0 0 100 100"><path d="${SU[s]}" fill="currentColor"/></svg>`,JK='<svg viewBox="0 0 100 60" class="hat"><path d="M12 56C8 34 4 26 2 12c16 2 24 12 28 24C34 18 42 8 50 2c8 6 16 16 20 34 4-12 12-22 28-24-2 14-6 22-10 44z" fill="#ff4d7e"/><path d="M36 56C34 34 42 14 50 2c8 12 16 32 14 54z" fill="#ffd23d"/><circle cx="3" cy="11" r="6" fill="#ffd23d"/><circle cx="50" cy="5" r="6" fill="#18a8ff"/><circle cx="97" cy="11" r="6" fill="#ffd23d"/><rect x="10" y="50" width="80" height="9" rx="4" fill="#2b2350"/></svg>';
 const face=c=>c===52?`<div class="fc jk"><b>JOKER</b><div>${JK}<img src="bird.png" alt=""></div></div>`:`<div class="fc ${c/13<2?'rd':''}"><b>${RN[rk(c)]}</b><i>${suit(c/13|0)}</i><em>${suit(c/13|0)}</em></div>`;
 const card=(c,cls='')=>{const e=el('div',{className:'cd '+cls+(c<0?' bk':'')});e.innerHTML=(c<0?'':face(c))+'<div class="bc"></div>';return e},say=c=>c===52?'ジョーカー':RN[rk(c)];
+UI.card=card;
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},alive=(s,i)=>s.h[i].length>0,nx=(s,i)=>{const n=s.h.length;for(let k=1;k<=n;k++){const j=((i+s.dir*k)%n+n)%n;if(j!==i&&alive(s,j))return j}return-1};
 const pairs=h=>{const o=[],m={};for(const c of h){const r=rk(c);if(r&&m[r]!==undefined){o.push([m[r],c]);delete m[r]}else m[r]=c}return o};
 const mk=(id,name,sub,jiji,art,how)=>game({id,name,sub,min:2,max:5,art,how,
