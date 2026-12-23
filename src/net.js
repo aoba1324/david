@@ -1,6 +1,6 @@
 /* ===== ふたりをつなぐ =====
    無料の中継サービス（PeerJS）で相手を見つけ、そのあとは2台が直接やりとりする。 */
-const VER=2,PRE='david-v2-',STUN={iceServers:[{urls:'stun:stun.l.google.com:19302'}]},AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const VER=3,PRE='david-v3-',STUN={iceServers:[{urls:'stun:stun.l.google.com:19302'}]},AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const LK={role:'',code:'',pj:null,c:null,up:false,pal:null,seen:0,tm:0,say:()=>{}};
 const showCode=c=>c[0]+'-'+c.slice(1),roomURL=()=>location.origin+location.pathname+'#r='+LK.code,newCode=()=>{const a=new Uint8Array(6);crypto.getRandomValues(a);return SET.net+[...a].map(v=>AB[v%32]).join('')};
 function parseCode(s){s=String(s).trim();const m=s.match(/#r=([A-Za-z0-9-]+)/);if(m)s=m[1];s=s.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'');return/^[LN][A-HJ-NP-Z2-9]{6}$/.test(s)?s:''}
