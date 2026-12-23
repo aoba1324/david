@@ -4,7 +4,6 @@
 const WW=600,HH=1000,PR=33,MR=54,GL=140,GR=460,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 game({id:'hockey',name:'エアホッケー',sub:'はじいて、相手のゴールへ',min:2,max:2,
  art:'<svg viewBox="0 0 200 130"><rect width="200" height="130" fill="#0f4c81"/><rect x="10" y="12" width="180" height="106" rx="18" fill="#dff3ff"/><path d="M100 12v106" stroke="#e6365f" stroke-width="4"/><circle cx="100" cy="65" r="22" fill="none" stroke="#e6365f" stroke-width="4"/><path d="M10 44v42M190 44v42" stroke="#0f4c81" stroke-width="9"/><circle cx="50" cy="68" r="21" fill="#e6365f"/><circle cx="50" cy="65" r="10" fill="#ff8ea8"/><circle cx="156" cy="50" r="21" fill="#1e90e6"/><circle cx="156" cy="47" r="10" fill="#9ad4ff"/><circle cx="112" cy="76" r="11" fill="#ffb300"/><path d="M74 90l24-9" stroke="#ffb300" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg>',
- how:'指（またはマウス）で自分の丸いマレットを動かし、パックをはじいて相手のゴールに入れます。マレットは自分の側だけ動かせます。先に決めた点を取ったほうの勝ちです。「1台で向かい合う」は、スマホを机に置いて、両はしからふたりで遊びます。',
  opts:duo=>[...(duo?[]:[{k:'m',n:'遊び方',v:[['bot','Botと'],['local','1台で向かい合う']],d:'bot'}]),{k:'sp',n:'パックの速さ',v:[['0','ゆっくり'],['1','ふつう'],['2','はやい']],d:'0'},{k:'to',n:'何点で勝ち',v:[['3','3点'],['5','5点'],['7','7点']],d:'5'},...(duo?[]:[{k:'lv',n:'Botの強さ',v:[['0','よわい'],['1','ふつう'],['2','つよい']],d:'1'}])],
  init(o){return{sc:[0,0],to:[3,5,7].includes(+o.to)?+o.to:5,ph:'r',sv:Math.random()*2|0,q:0,m:o.m==='local'?'local':'bot',lv:+o.lv||0}},
  view:s=>({sc:s.sc,to:s.to,ph:s.ph,sv:s.sv,q:s.q,over:!!s.over,lv:s.lv}),

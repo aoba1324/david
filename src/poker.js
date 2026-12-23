@@ -6,7 +6,6 @@ const end=(s,w,why)=>{s.ph='open';s.why=why;s.w=w;const P=s.b[0]+s.b[1];if(w<0){
 const cap=(s,i)=>Math.min(s.ch[i]-(s.b[1-i]-s.b[i]),s.ch[1-i]);
 game({id:'poker',name:'インディアンポーカー',sub:'自分の札だけ見えない、だまし合い',min:2,max:2,
  art:'<svg viewBox="0 0 200 130"><rect width="200" height="130" fill="#2b2350"/><circle cx="100" cy="150" r="104" fill="#3d3270"/><image href="bird.png" x="52" y="34" width="96" height="96"/><g transform="translate(100,34) rotate(-5)"><rect x="-23" y="-31" width="46" height="62" rx="7" fill="#fff"/><text y="16" text-anchor="middle" font-size="42" font-weight="900" fill="#cf2347" font-family="system-ui,sans-serif">K</text></g><g fill="#c98a4b" stroke="#7a4a28" stroke-width="3"><circle cx="28" cy="106" r="11"/><circle cx="48" cy="114" r="11"/><circle cx="164" cy="112" r="11"/><circle cx="178" cy="98" r="11"/></g></svg>',
- how:'札を1枚ずつ、おでこに付けます。相手の札は見えますが、自分の札は見えません。自分のほうが強いと思ったら木の実を上乗せし、弱そうなら降ります。同じ数までかけたら見せ合い、強いほうが木の実をもらいます。強さは 2 がいちばん弱く、A がいちばん強いです。木の実が多いほうの勝ちです。',
  opts:duo=>[{k:'R',n:'勝負の回数',v:[['5','5回'],['10','10回']],d:'5'},{k:'c',n:'はじめの木の実',v:[['10','10個'],['20','20個']],d:'10'},...(duo?[]:[{k:'lv',n:'Botの強さ',v:[['0','よわい'],['1','ふつう'],['2','つよい']],d:'1'}])],
  init(o){const c=+o.c===20?20:10,s={ch:[c,c],r:0,R:+o.R===10?10:5,f:Math.random()*2|0,q:0,lv:+o.lv||0};deal(s);return s},
  view:(s,i)=>{const o=s.ph==='open';return{ch:s.ch,b:s.b,t:s.t,ph:s.ph,r:s.r,R:s.R,opp:s.c[1-i],me:o?s.c[i]:-1,log:s.log,w:o?s.w:-2,why:s.why,cap:s.ph==='bet'?Math.max(0,cap(s,s.t)):0,q:s.q,over:!!s.over,rs:s.rs}},

@@ -63,7 +63,6 @@ const Q=`旅行に行くなら|海|山|温泉|にぎやかな街
 const MS=[[1,'完全に心が通じています！'],[.8,'息ぴったり！'],[.6,'なかなかいい感じ！'],[.4,'これからもっと知っていこう'],[0,'ちがうから、おもしろい！']];
 game({id:'tele',name:'以心伝心',sub:'同じ答えを選べたら、ふたりの得点',min:2,max:2,duoOnly:true,coop:true,
  art:'<svg viewBox="0 0 200 130"><rect width="200" height="130" fill="#ff7f9c"/><circle cx="100" cy="150" r="105" fill="#ff9db3"/><image href="bird.png" x="14" y="44" width="78" height="78"/><g transform="translate(200,0) scale(-1,1)"><image href="bird.png" x="14" y="44" width="78" height="78" style="filter:hue-rotate(150deg)"/></g><path d="M100 74C78 58 72 48 72 38c0-9 7-14 14-14 6 0 11 4 14 10 3-6 8-10 14-10 7 0 14 5 14 14 0 10-6 20-28 36z" fill="#fff"/></svg>',
- how:'お題に、ふたり同時に答えます。「答えをそろえる」では、同じ答えを選べたら得点です。「相手を当てる」では、1人が自分の答えを選び、もう1人がそれを当てます。相談はなしです。答えを見たあとに、理由を話すのがいちばんの楽しみ方です。',
  opts:()=>[{k:'m',n:'遊び方',v:[['same','答えをそろえる'],['who','相手を当てる']],d:'same'},{k:'n',n:'問題の数',v:[['5','5問'],['10','10問'],['15','15問']],d:'10'}],
  init(o){const n=[5,10,15].includes(+o.n)?+o.n:10,old=store.get('tq',[])||[];let p=Q.map((_,i)=>i).filter(i=>!old.includes(i));if(p.length<n)p=Q.map((_,i)=>i);p.sort(()=>Math.random()-.5);p=p.slice(0,n);store.set('tq',[...old,...p].slice(-36));return{l:p,k:0,a:[-1,-1],sc:0,m:o.m==='who'?'who':'same',f:Math.random()*2|0,ph:'a',q:0,hist:[]}},
  view(s,i){const o=s.ph==='o';return{q:Q[s.l[s.k]],k:s.k,n:s.l.length,m:s.m,who:(s.k+s.f)%2,my:s.a[i],ot:o?s.a[1-i]:s.a[1-i]>=0?-2:-1,ph:s.ph,sc:s.sc,hist:s.hist,over:!!s.over}},

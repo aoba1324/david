@@ -13,7 +13,6 @@ function think(B,c,lv){const m=moves(B,c);if(!m.length)return-1;const emp=B.redu
 const START='...........................wb......bw...........................';
 game({id:'reversi',name:'リバーシ',sub:'はさんで裏返す、白と黒の陣取り',min:2,max:2,
  art:'<svg viewBox="0 0 200 130"><rect width="200" height="130" fill="#1f9a5a"/><g stroke="#0f6b3b" stroke-width="3">'+[25,75,125,175].map(x=>`<path d="M${x} 0V130"/>`).join('')+[15,65,115].map(y=>`<path d="M0 ${y}H200"/>`).join('')+'</g>'+[[50,40,0],[100,40,1],[150,40,1],[50,90,1],[100,90,0],[150,90,0]].map(([x,y,w])=>`<ellipse cx="${x+2}" cy="${y+5}" rx="21" ry="20" fill="#0b5a30"/><circle cx="${x}" cy="${y}" r="21" fill="${w?'#cfd6da':'#0b0f14'}"/><circle cx="${x}" cy="${y-3}" r="20" fill="${w?'#fff':'#2a323c'}"/>`).join('')+'</svg>',
- how:'相手の石を、自分の石ではさむと裏返ります。はさめる所にだけ置けます。置ける所がなければ、自動でパスになります。最後に石が多いほうの勝ちです。左上・右上・左下・右下の角は、一度取ると裏返されません。',
  opts:duo=>[{k:'first',n:'先に打つ人',v:[['r','くじ引き'],['0','自分'],['1','相手']],d:'r'},...(duo?[]:[{k:'lv',n:'相手の強さ',v:[['0','よわい'],['1','ふつう'],['2','つよい']],d:'1'}]),{k:'hint',n:'置ける場所の印',v:[['1','出す'],['0','出さない']],d:'1'}],
  init(o,s){const f=o.first==='r'?Math.random()*2|0:+o.first;return{b:START,t:f,f,last:-1,pass:0,q:0,hs:[],lv:+o.lv||0}},
  view:(s,i)=>({b:s.b,t:s.t,f:s.f,last:s.last,pass:s.pass,q:s.q,over:!!s.over,un:s.hs.length}),
