@@ -38,6 +38,11 @@ const SE={
  peg(o){const f=nt(330,o.i||0);ring(f,[[1,1,.13],[2,.3,.06],[4.2,.14,.03]],.36,{...o,bend:1.5,rev:.2});ring(1900,[[1,.4,.016]],.12,o)},
  hint(o){const h=o.h||0,b=o.b||0;for(let i=0;i<h+b;i++)i<h?ring(nt(784,i),GLS,.17,{at:.1+i*.12,rev:.45}):ring(nt(330,i-h),MAR,.17,{at:.1+i*.12,rev:.25});if(!(h+b))ring(165,[[1,1,.16],[1.5,.4,.1]],.24,{at:.1,rev:.2})},
  nut(o){for(let i=0;i<Math.min(8,o.n||1);i++){const f=430+Math.random()*190;ring(f,WOOD,.26,{at:i*.062+Math.random()*.02,rev:.16,pan:Math.random()*.4-.2});ring(f*4.6,[[1,.3,.014]],.12,{at:i*.062})}},
+ /* 玉わけ。玉が筒に入る「コトン」。上に積もるほど高くなる */
+ tube(o){const k=o.k||0,g=o.g||1,f=nt(392,k)*jit(.01);ring(f,[[1,1,.2],[2.76,.4,.1],[5.1,.18,.05]],.3*g,{...o,rev:.24});ring(f*.5,WOOD,.26*g,{...o,rev:.16});ring(3300,[[1,.4,.012]],.1*g,o)},
+ lift(o){const f=nt(440,o.k||0);ring(f,[[1,1,.08],[2,.2,.03]],.2*(o.g||1),{...o,bend:.7,rev:.18})},
+ full(o){[0,2,4].forEach((s,j)=>ring(nt(523,s+Math.min(5,(o.i||0)-1)),GLS,.17,{at:.05+j*.075,rev:.5}))},
+ goalTube(){ring(294,WOOD,.3,{rev:.3});ring(1175,GLS,.12,{at:.03,rev:.45})},
  /* エアホッケー。v は当たった強さ 0〜1 */
  puck(o){const v=o.v??.6;ring(430+170*v,[[1,1,.07],[1.83,.55,.045],[3.1,.35,.026],[5.2,.16,.014]],.16+.4*v,{...o,rev:.16});air(2600,1100,.022,.1+.3*v,{...o,atk:.001})},
  wall(o){const v=o.v??.5;ring(245+60*v,[[1,1,.06],[2.2,.4,.03],[4,.18,.015]],.1+.24*v,{...o,rev:.14})},
@@ -47,5 +52,5 @@ const SE={
  win(){[0,2,3,5].forEach((k,i)=>ring(nt(523,k),MAR,.27,{at:i*.105,rev:.45}));[3,5,7].forEach(k=>ring(nt(523,k),GLS,.11,{at:.47,rev:.6}))},
  lose(){[4,3,1,0].forEach((k,i)=>ring(nt(294,k),MAR,.24,{at:i*.16,rev:.45}))}};
 /* 音どうしの大きさをそろえる倍率 */
-const LV={disc:1.9,flip:2.4,tick:1.7,bead:1.8,store:1.5,scoop:1.5,peg:1.8,puck:1.9,wall:2.3,pop:2.2,put:1.6,draw:1.25,turn:1.3,deal:1.1,nut:1.3};
+const LV={tube:1.35,lift:1.6,disc:1.9,flip:2.4,tick:1.7,bead:1.8,store:1.5,scoop:1.5,peg:1.8,puck:1.9,wall:2.3,pop:2.2,put:1.6,draw:1.25,turn:1.3,deal:1.1,nut:1.3};
 const snd=(k,o={})=>{if(AC&&SET.vol&&SE[k]){KV=LV[k]||1;SE[k](o);KV=1}};
