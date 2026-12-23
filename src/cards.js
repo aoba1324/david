@@ -8,7 +8,7 @@ UI.card=card;
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},alive=(s,i)=>s.h[i].length>0,nx=(s,i)=>{const n=s.h.length;for(let k=1;k<=n;k++){const j=((i+s.dir*k)%n+n)%n;if(j!==i&&alive(s,j))return j}return-1};
 const pairs=h=>{const o=[],m={};for(const c of h){const r=rk(c);if(r&&m[r]!==undefined){o.push([m[r],c]);delete m[r]}else m[r]=c}return o};
 const mk=(id,name,sub,jiji,art)=>game({id,name,sub,min:2,max:5,art,
- opts:duo=>[{k:'n',n:duo?'人数（ふたり＋Bot）':'人数（自分＋Bot）',v:(duo?[2,3,4,5]:[2,3,4,5]).map(n=>[String(n),n+'人']),d:duo?'2':'4'}],
+ opts:duo=>[{k:'n',n:duo?'人数（ふたり＋Bot）':'人数（自分＋Bot）',v:(duo?[2,3,4,5]:[2,3,4,5]).map(n=>[String(n),n+'人']),d:duo?'2':'4'},UI.one('bk','札の裏の色')],
  seats:o=>Math.max(2,Math.min(5,+o.n||2)),
  init(o,seats){const n=seats.length,d=[...Array(jiji?52:53).keys()];mix(d);const gone=jiji?d.pop():-1,h=Array.from({length:n},()=>[]),k=Math.random()*n|0;d.forEach((c,i)=>h[(i+k)%n].push(c));return{h,gone,dir:Math.random()<.5?1:-1,ph:'deal',t:Math.random()*n|0,out:[],hv:-1,up:h.map(()=>[]),q:0,ev:null,pile:0}},
  view(s,i){const T=s.ph==='play'&&!s.over?nx(s,s.t):-1,e=s.ev,sees=e&&(e.to===i||e.from===i||e.pair);return{hand:s.h[i],n:s.h.map(h=>h.length),ph:s.ph,t:s.t,tg:T,out:s.out,hv:s.hv,up:s.up[i],tu:T>=0?s.h[T].map((c,k)=>s.up[T].includes(c)?k:-1).filter(k=>k>=0):[],ev:e?{...e,c:sees?e.c:-1}:null,q:s.q,pile:s.pile,dir:s.dir,over:!!s.over,gone:s.over?s.gone:-1,lose:s.over?{seat:s.lose,c:s.h[s.lose][0]}:null}},

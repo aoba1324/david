@@ -1,4 +1,4 @@
-const V='david-cfa4e5ac',F=["./", "game.js?v=cfa4e5ac", "peerjs.min.js", "qrcode.js", "bird.png", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+const V='david-39cfe4d4',F=["./", "game.js?v=39cfe4d4", "peerjs.min.js", "qrcode.js", "bird.png", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('david-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 /* ページ本体は、まず新しいものを取りにいく。つながらないときや遅いときは、保存した版で開く */
