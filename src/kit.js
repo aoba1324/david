@@ -4,6 +4,7 @@ const KIT={};
 const lum=h=>[1,3,5].reduce((a,k,i)=>a+parseInt(h.slice(k,k+2),16)*[.3,.59,.11][i],0);
 KIT.ink=h=>lum(h)>165?'#1b2430':'#fff';
 KIT.cols=duo=>[UI.one('c0','自分の色',{vs:'c1',def:'いつもの色'}),UI.one('c1',duo?'相手の色':'Botの色',{vs:'c0',def:'いつもの色'})];
+KIT.sheet=(t,...L)=>{$('deT').textContent=t;$('deB').replaceChildren(...L,(b=>{b.dataset.x='';return b})(el('button',{},'閉じる')));if(!$('det').open)$('det').showModal()};
 KIT.first={k:'first',n:'先に始める人',v:[['r','くじ引き'],['0','自分'],['1','相手']],d:'r'};
 KIT.lv={k:'lv',n:'相手の強さ',v:[['0','よわい'],['1','ふつう'],['2','つよい']],d:'1'};
 KIT.ft=o=>o.first==='0'?0:o.first==='1'?1:Math.random()*2|0;
