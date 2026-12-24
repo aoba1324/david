@@ -24,11 +24,11 @@ static void finger(F*g,V b,float phi,float L0,float L1,float L2,float r0,float r
  for(int i=0;i<3;i++){t+=a[i];g->d[i]=add(mul(s,cosf(t)),mul(z,-sinf(t)));g->n[i]=add(mul(s,sinf(t)),mul(z,cosf(t)));g->j[i+1]=add(g->j[i],mul(g->d[i],g->L[i]));}}
 static void bound(F*g){g->c=mul(add(add(g->j[0],g->j[1]),add(g->j[2],g->j[3])),.25f);g->R=0;for(int i=0;i<4;i++)g->R=mx(g->R,len(sub(g->j[i],g->c))+g->r[i]+.1f);}
 // 親指の形 0:にぎる 1:手のひらにたおす 2:ひらく 3:上に立てる 4:上でたおす
-static const float TP[5][9]={{-.34,.74,-.62, .30,.30,-.90, .93,-.02,-.36},{-.10,.80,-.62, .52,.74,-.42, .62,.76,.05},{-.72,.68,-.20, -.50,.86,-.12, -.34,.94,-.02},{-.80,.50,-.34, -.97,.16,-.18, -.98,-.06,.10},{-.66,.60,-.46, -.24,.78,-.62, .10,.86,-.55}};
-static void thumb(const float w[5]){F*g=&f[4];float L[3]={4.3,3.5,2.9},r[4]={1.35,1.12,.98,.80};g->j[0]=v3(-2.3,2.1,-.7);for(int i=0;i<4;i++)g->r[i]=r[i];g->cv=0;
- for(int i=0;i<3;i++){V d=v3(0,0,0);for(int k=0;k<5;k++)d=add(d,mul(nor(v3(TP[k][i*3],TP[k][i*3+1],TP[k][i*3+2])),w[k]));g->d[i]=nor(d);g->L[i]=L[i];g->j[i+1]=add(g->j[i],mul(g->d[i],L[i]));}
+static const float TP[7][9]={{-.44,.68,-.58, .26,.46,-.85, .97,.10,-.14},{-.16,.80,-.58, .48,.80,-.36, .60,.79,.05},{-.67,.71,-.22, -.45,.89,-.10, -.36,.93,.03},{-.80,.50,-.34, -.97,.16,-.18, -.98,-.06,.10},{-.66,.60,-.46, -.24,.78,-.62, .10,.86,-.55},{-.50,.72,-.48, .02,.84,-.54, .66,.68,-.32},{-.38,.70,-.60, .60,.40,-.70, .96,.14,-.20}};
+static void thumb(const float w[7]){F*g=&f[4];float L[3]={4.55,3.60,2.62},r[4]={1.45,1.16,1.03,.80};g->j[0]=v3(-2.2,1.9,-.7);for(int i=0;i<4;i++)g->r[i]=r[i];g->cv=0;
+ for(int i=0;i<3;i++){V d=v3(0,0,0);for(int k=0;k<7;k++)d=add(d,mul(nor(v3(TP[k][i*3],TP[k][i*3+1],TP[k][i*3+2])),w[k]));g->d[i]=nor(d);g->L[i]=L[i];g->j[i+1]=add(g->j[i],mul(g->d[i],L[i]));}
  // つめの向き：手のひらと反対
- V o=v3(0,0,0);static const float N[5][3]={{.05,.35,-.93},{-.35,.1,-.93},{-.45,-.2,.87},{-.1,-.95,.3},{-.98,.05,-.2}};for(int k=0;k<5;k++)o=add(o,mul(v3(N[k][0],N[k][1],N[k][2]),w[k]));
+ V o=v3(0,0,0);static const float N[7][3]={{.05,.35,-.93},{-.35,.1,-.93},{-.45,-.2,.87},{-.1,-.95,.3},{-.98,.05,-.2},{-.55,.15,-.8},{0,.15,-.98}};for(int k=0;k<7;k++)o=add(o,mul(v3(N[k][0],N[k][1],N[k][2]),w[k]));
  for(int i=0;i<3;i++){V n=sub(o,mul(g->d[i],dot(o,g->d[i])));g->n[i]=nor(n);}g->l=cross(g->d[2],g->n[2]);bound(g);}
 static float lineD(float x,float y,const float*P,int n){float m=9;for(int i=0;i<n-1;i++){float ax=P[i*2],ay=P[i*2+1],bx=P[i*2+2]-ax,by=P[i*2+3]-ay,h=cl(((x-ax)*bx+(y-ay)*by)/(bx*bx+by*by),0,1),dx=x-ax-bx*h,dy=y-ay-by*h;m=mn(m,sqrtf(dx*dx+dy*dy));}return m;}
 static const float LF[]={-3.6,6.9,-2.2,6.7,-1.0,5.6,-.55,4.0,-.7,2.2,-1.0,1.0},HD[]={-3.6,7.0,-1.6,6.6,.6,5.7,2.6,4.4},HT[]={3.9,6.9,2.2,6.7,.4,7.2,-.9,8.1,-1.3,8.8};
@@ -37,10 +37,10 @@ static int DET;static float grv; // みぞの深さ（色にも使う）
 static float handD(V p){float t,d;
  // 手のひら：中手骨を なめらかにつなぐ
  V W=v3(-.4,.6,-.1);float pm=cap(p,W,f[0].j[0],1.75,1.12,&t);pm=smin(pm,cap(p,v3(-.1,.6,0),f[1].j[0],1.7,1.13,&t),1.1);pm=smin(pm,cap(p,v3(.5,.6,-.05),f[2].j[0],1.6,1.08,&t),1.1);pm=smin(pm,cap(p,v3(1.0,.7,-.15),f[3].j[0],1.55,.98,&t),1.1);
- pm=smin(pm,cap(p,v3(2.3,2.2,-.75),v3(2.75,5.6,-.55),1.25,1.05,&t),1.0); // 小指球
- pm=smin(pm,cap(p,v3(-2.2,6.9,-.7),v3(2.1,6.9,-.7),.95,.85,&t),1.0);
+ pm=smin(pm,cap(p,v3(2.2,2.3,-.75),v3(2.85,5.7,-.60),1.35,1.02,&t),1.0); // 小指球
+ pm=smin(pm,cap(p,v3(-2.3,6.8,-.7),v3(2.3,6.7,-.7),.95,.85,&t),1.0);
  {V q=v3(p.x/1.18f,p.y,(p.z+.1f)/.88f);float w=cap(q,v3(-.05,-9,0),v3(.0,.8,0),2.35,2.05,&t)*.88f;pm=smin(pm,w,1.6);}
- F*T=&f[4];float th0=cap(p,T->j[0],T->j[1],1.72,1.2,&t);pm=smin(pm,th0,1.3);float th1=cap(p,T->j[1],T->j[2],T->r[1],T->r[2],&t);
+ F*T=&f[4];float th0=cap(p,T->j[0],T->j[1],1.72,1.2,&t);pm=smin(pm,th0,1.3);{V A=add(mul(T->j[0],.25f),mul(T->j[1],.75f)),B=add(f[0].j[0],v3(.25,-2.3,-.55));pm=smin(pm,cap(p,A,B,.80,.95,&t),1.2);}float th1=cap(p,T->j[1],T->j[2],T->r[1],T->r[2],&t);
  float fg=99;
  for(int i=0;i<4;i++){F*g=&f[i];float bd=len(sub(p,g->c))-g->R;if(bd>1.2f){fg=mn(fg,bd);continue;}
   float t0,t1,t2,a=cap(p,g->j[0],g->j[1],g->r[0],g->r[1],&t0),b=cap(p,g->j[1],g->j[2],g->r[1]*1.0f,g->r[2],&t1),c;
@@ -48,9 +48,14 @@ static float handD(V p){float t,d;
   {V q=sub(p,g->j[2]);float nn=dot(q,g->n[2]);V p2=add(p,mul(g->n[2],nn*.10f));c=cap(p2,g->j[2],g->j[3],g->r[2],g->r[3],&t2);}
   // 指の腹のふくらみ
   float e=smin(a,b,.28);e=smin(e,c,.22);
-  {V m=add(g->j[1],mul(g->d[1],g->L[1]*.5f));m=sub(m,mul(g->n[1],.22f));e=smin(e,len(sub(p,m))-g->r[1]*.80f,.6);m=add(g->j[2],mul(g->d[2],g->L[2]*.62f));m=sub(m,mul(g->n[2],.14f));e=smin(e,len(sub(p,m))-g->r[3]*.98f,.4);}
+  {V m=add(g->j[1],mul(g->d[1],g->L[1]*.48f));m=sub(m,mul(g->n[1],.36f));e=smin(e,len(sub(p,m))-g->r[2]*.74f,.42);m=add(g->j[2],mul(g->d[2],g->L[2]*.55f));m=sub(m,mul(g->n[2],.20f));e=smin(e,len(sub(p,m))-g->r[3]*1.0f,.34);
+   // 関節は横に少し張る
+   for(int j=1;j<3;j++){V q=sub(p,g->j[j]);float u=dot(q,g->d[j]),v=fabsf(dot(q,g->l))/g->r[j];e-=.022f*g1(u,.42)*sst(.3,1,v);}
+   // 節のあいだは少し細い
+   {V q=sub(p,g->j[0]);float u=dot(q,g->d[0])/g->L[0];e+=.030f*g1(u-.62f,.22);q=sub(p,g->j[1]);u=dot(q,g->d[1])/g->L[1];e+=.022f*g1(u-.5f,.24);}}
   pm=smin(pm,a,.55f*(1-.45f*g->cv));fg=i?smin(fg,e,.07):e;}
- float bt=len(sub(p,T->c))-T->R;float tt=99;if(bt<1.2f){float t2;V q=sub(p,T->j[2]);float nn=dot(q,T->n[2]);V p2=add(p,mul(T->n[2],nn*.14f));float c=cap(p2,T->j[2],T->j[3],T->r[2],T->r[3],&t2);tt=smin(th1,c,.3);V m=add(T->j[2],mul(T->d[2],T->L[2]*.6f));m=sub(m,mul(T->n[2],.16f));tt=smin(tt,len(sub(p,m))-T->r[3]*1.1f,.5);pm=smin(pm,th1,.7);}else tt=bt;
+ for(int i=0;i<3;i++){F*a=&f[i],*b=&f[i+1];float k=1-mx(a->cv,b->cv);float q=1.15f+.75f*k;V A=add(a->j[0],mul(a->d[0],q)),B=add(b->j[0],mul(b->d[0],q-(i==2?.15f:0)));A.z-=.27f;B.z-=.27f;pm=smin(pm,cap(p,A,B,.66,.64,&t),.70);}
+ float bt=len(sub(p,T->c))-T->R;float tt=99;if(bt<1.2f){float t2;V q=sub(p,T->j[2]);float nn=dot(q,T->n[2]);V p2=add(p,mul(T->n[2],nn*.14f));float c=cap(p2,T->j[2],T->j[3],T->r[2],T->r[3],&t2);tt=smin(th1,c,.3);{V m=add(T->j[2],mul(T->d[2],T->L[2]*.50f));m=sub(m,mul(T->n[2],.14f));V q=sub(p,m);float a=dot(q,T->d[2])/1.35f,v=dot(q,T->l)/1.06f,w=dot(q,T->n[2])/.86f;tt=smin(tt,(sqrtf(a*a+v*v+w*w)-1.0f)*.86f,.5);}{V q=sub(p,T->j[1]);float u=dot(q,T->d[1])/T->L[1];tt+=.07f*g1(u-.55f,.25);}pm=smin(pm,th1,.7);}else tt=bt;
  d=smin(pm,fg,.09);d=smin(d,tt,.07);
  return d;}
 // 細かいしわ・つめ。kind 0=肌 1=つめ
@@ -59,11 +64,11 @@ static float det(V p){float w=0;for(int i=0;i<5;i++){F*g=&f[i];if(len(sub(p,g->c
   for(int j=(i==4?2:0);j<3;j++){V q=sub(p,g->j[j]);float u=dot(q,g->d[j]),n=dot(q,g->n[j]),lt=dot(q,g->l);V m=j?nor(add(g->n[j],g->n[j-1])):g->n[0];V ax=j?nor(add(g->d[j],g->d[j-1])):g->d[0];float s=dot(q,ax);float R=g->r[j];
    if(fabsf(s)>1.1f||len(q)>R+.6f)continue;float op=1-g->cv;
    if(j){float dn=sst(.15,.75,dot(q,m)/R);w+=.016f*dn*op*g1(s,.42)*(.5f+.5f*sinf(s*17+1.2f*sinf(lt*3.1f+i)));w+=.016f*dn*op*g1(s-.02f,.06);
-     float vl=sst(.2,.7,-dot(q,m)/R);w+=.036f*vl*(1-.6f*g->cv)*g1(s+.05f*cosf(lt*2),.055)+.018f*vl*op*g1(s-.22f,.05);}
+     float vl=sst(.35,.95,-dot(q,m)/R);w+=.030f*vl*(1-.6f*g->cv)*g1(s+.05f*cosf(lt*2),.055)+.018f*vl*op*g1(s-.22f,.05);}
    else{float vl=sst(.2,.8,-n/R);w+=.05f*vl*op*g1(u-1.35f,.05);}}}
  if(p.z<-.3f&&p.y>.5f&&p.y<9.5f){float a=sst(-.3,-.9,p.z)*LA;w+=a*(.050f*g1(lineD(p.x,p.y,L1,25),.075)+.036f*g1(lineD(p.x,p.y,L2_,25),.07)+.040f*g1(lineD(p.x,p.y,L3,25),.07));}
  // 手首のしわ
- if(p.z<0)w+=.03f*g1(p.y+.15f+.05f*p.x*p.x*.3f,.06)+.02f*g1(p.y+.75f,.05);
+ if(p.z<0)w+=sst(-.5,-1.3,p.z)*(.03f*g1(p.y+.15f+.05f*p.x*p.x*.3f,.06)+.02f*g1(p.y+.75f,.05));
  return w;}
 static float mapS(V p){float d=handD(p);if(DET&&d<.25f){float w=det(p);grv=w;d+=w;for(int i=0;i<5;i++){float e,k=nail(p,&f[i],&e);if(k<2.2f){d-=.030f*sst(1.12,.8,k);d+=.055f*g1(k-1.18f,.16);}}}return d;}
 // そで
@@ -122,9 +127,9 @@ static float srgb(float x){x=mx(x,0);x=x*(1+x*.12f)/(1+x*.28f);x*=1.06f;return x
 int main(int c,char**v){int W=atoi(v[2]),H=atoi(v[3]);float S=atof(v[4]),cx=atof(v[5]),cy=atof(v[6]);int sl=c>7?atoi(v[7]):0;
  crv(LF,6,L1);crv(HD,4,L2_);crv(HT,5,L3);char vw=v[1][0];if(vw=='B'){DD=nor(v3(.04,.20,-1));UU=v3(0,1,0);}else if(vw=='P'){DD=nor(v3(-.10,.12,1));UU=v3(0,1,0);}else if(vw=='H'){DD=v3(0,-.05,-1);DD=nor(DD);UU=v3(0,1,0);}else{DD=nor(v3(.42,-.34,1));UU=v3(-1,0,0);}
  UU=nor(sub(UU,mul(DD,dot(UU,DD))));RR=cross(DD,UU);
- float P[9];unsigned char*o=malloc(W*H*4);
- while(1){for(int i=0;i<9;i++)if(scanf("%f",P+i)!=1)return 0; // 人さし 中 薬 小 の曲げ, 親指5種の重み
-  float s=1; finger(&f[0],v3(-2.75,9.2,.02),-.10f,4.5,2.75,2.05,1.02,.90,.80,.66,P[0],0);finger(&f[1],v3(-.85,9.65,.18),-.015f,5.0,3.15,2.2,1.05,.93,.82,.68,P[1],0);finger(&f[2],v3(1.05,9.3,.10),.065f,4.6,2.95,2.15,1.00,.87,.78,.65,P[2],0);finger(&f[3],v3(2.75,8.35,-.15),.17f,3.6,2.1,1.9,.90,.77,.68,.57,P[3],0);for(int i=0;i<4;i++)bound(&f[i]);thumb(P+4);yw=P[0];pt=P[1];LA=cl(1-(P[0]+P[1]+P[2]+P[3])*.5f,0,1);
+ float P[11];unsigned char*o=malloc(W*H*4);
+ while(1){for(int i=0;i<11;i++)if(scanf("%f",P+i)!=1)return 0; // 人さし 中 薬 小 の曲げ, 親指5種の重み
+  finger(&f[0],v3(-2.95,8.95,.02),-.105f,4.35,2.55,1.80,1.06,.95,.84,.70,P[0],0);finger(&f[1],v3(-.95,9.35,.20),-.02f,4.75,2.95,1.92,1.08,.97,.86,.72,P[1],0);finger(&f[2],v3(1.05,9.05,.10),.065f,4.40,2.80,1.90,1.03,.91,.81,.69,P[2],0);finger(&f[3],v3(2.90,8.10,-.18),.165f,3.45,2.00,1.68,.92,.80,.71,.60,P[3],0);for(int i=0;i<4;i++)bound(&f[i]);thumb(P+4);yw=P[0];pt=P[1];LA=cl(1-(P[0]+P[1]+P[2]+P[3])*.5f,0,1);
   for(int y=0;y<H;y++)for(int x=0;x<W;x++){float A=0,C[3]={0,0,0};for(int k=0;k<4;k++){static const float J[4][2]={{.125,.375},{.625,.125},{.375,.875},{.875,.625}};float X=(x+J[k][0]-W*.5f)/S+cx,Y=-(y+J[k][1]-H*.5f)/S+cy;V og=add(add(mul(RR,X),mul(UU,Y)),mul(DD,-24));float col[3];int h=trace(og,col,sl==6?2:sl==7?5:sl);if(sl>=6&&h==2)h=0;if(h){A+=.25f;for(int q=0;q<3;q++)C[q]+=.25f*srgb(col[q]);}}
    unsigned char*u=o+(y*W+x)*4;for(int q=0;q<3;q++)u[q]=A?cl(C[q]/A*255+.5f,0,255):0;u[3]=A*255+.5f;}
   fwrite(o,1,W*H*4,stdout);fflush(stdout);}}

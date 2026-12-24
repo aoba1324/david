@@ -5,20 +5,20 @@ os.makedirs('../asobi/site/te',exist_ok=True)
 E=lambda x:max(0,min(1,x))
 def S(x):x=E(x);return x*x*(3-2*x)
 def mix(a,b,t):
-    w=[0]*5;w[a]+=1-t;w[b]+=t;return w
+    w=[0]*7;w[a]+=1-t;w[b]+=t;return w
 B=[]
 for i in range(41):
     n=i/8;f=[1-S(n-k) for k in range(4)]
-    w=mix(0,1,S((n-2.2)/1.6)) if n<4 else mix(1,2,S(n-4));B.append(f+w)
+    w=mix(5,1,S(n-2)) if n<3.5 else mix(1,2,S((n-4)*1));B.append(f+w)
 P=[[1,1,1,1]+mix(0,2,0)]
-for i in range(1,12):t=i/11;P.append([1-S(t*1.15-.15),1-S(t*1.15),1,1]+mix(0,2,0))
+for i in range(1,12):t=i/11;P.append([1-S(t*1.15-.15),1-S(t*1.15),1,1]+mix(0,6,S(t*1.2-.2)))
 for i in range(1,12):t=i/11;P.append([1-S(t*1.25-d) for d in(.20,.14,.07,0)]+mix(0,2,S(t*1.3)))
 T=[[1]*4+mix(4,3,S(i/10)) for i in range(11)]
-H=[[0]*9]
+H=[[0]*11]
 for y,p in((0,.52),(.80,0),(0,-.55),(-.80,0)):
-    for i in range(1,9):t=S(i/8);H.append([y*t,p*t]+[0]*7)
+    for i in range(1,9):t=S(i/8);H.append([y*t,p*t]+[0]*9)
 out={}
-for nm,v,W,Hh,sc,cx,cy,rows,cols,m,ms in(('b','B',292,480,20,-1.3,8.4,B,7,6,1),('p','P',292,480,20,1.75,8.4,P,6,6,1),('t','T',360,350,20,-2.0,2.2,T,4,6,1),('h','H',340,360,17.6,0,-1.55,H,6,7,4)):
+for nm,v,W,Hh,sc,cx,cy,rows,cols,m,ms in(('b','B',292,480,20,-1.75,8.4,B,7,6,1),('p','P',292,480,20,1.75,8.4,P,6,6,1),('t','T',360,350,20,-2.0,2.2,T,4,6,1),('h','H',340,360,17.6,0,-1.55,H,6,7,4)):
     F=R(v,W,Hh,sc,cx,cy,rows,m);n=len(F);r=-(-n//cols);sh=Image.new('RGBA',(W*cols,Hh*r))
     for i,f in enumerate(F):sh.paste(Image.fromarray(f),(i%cols*W,i//cols*Hh))
     sh.save(f'../asobi/site/te/{nm}.webp',quality=80,alpha_quality=88,method=6)
