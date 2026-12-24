@@ -4,10 +4,13 @@ const KIT={};
 const lum=h=>[1,3,5].reduce((a,k,i)=>a+parseInt(h.slice(k,k+2),16)*[.3,.59,.11][i],0);
 KIT.ink=h=>lum(h)>165?'#1b2430':'#fff';
 KIT.cols=duo=>[UI.one('c0','自分の色',{vs:'c1',def:'いつもの色'}),UI.one('c1',duo?'相手の色':'Botの色',{vs:'c0',def:'いつもの色'})];
-KIT.sheet=(t,...L)=>{$('deT').textContent=t;$('deB').replaceChildren(...L,(b=>{b.dataset.x='';return b})(el('button',{},'閉じる')));if(!$('det').open)$('det').showModal()};
+KIT.sheet=(t,...L)=>{$('deT').textContent=t;$('deB').replaceChildren(...L);if(!$('det').open)$('det').showModal()};
 KIT.first={k:'first',n:'先に始める人',v:[['r','くじ引き'],['0','自分'],['1','相手']],d:'r'};
 KIT.lv={k:'lv',n:'相手の強さ',v:[['0','よわい'],['1','ふつう'],['2','つよい']],d:'1'};
 KIT.ft=o=>o.first==='0'?0:o.first==='1'?1:Math.random()*2|0;
+/* Bot の手かげん。えらんだ強さより、1段やさしく動かす。
+   つよい＝ときどき気を抜く／ふつう＝うっかりが多い／よわい＝ほとんど思いつき */
+KIT.soft=0;KIT.ease=l=>{KIT.soft=l===0?1:0;return l===2&&Math.random()<.6?1:0};KIT.nz=n=>n*(KIT.soft?2.5:1);KIT.oops=(a,b)=>Math.random()<(KIT.soft?b:a);
 KIT.shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 KIT.pick=a=>a[Math.random()*a.length|0];
 KIT.vs=(w,o={})=>({rank:w===2?[1,1]:w?[2,1]:[1,2],...o});
@@ -20,7 +23,7 @@ KIT.grid=(W,o)=>{const B=el('div',{className:'gd '+(o.cls||'')}),C=[],P=new Map(
  return{B,C,at,fit,off:()=>ro.disconnect(),cs:()=>parseFloat(B.style.getPropertyValue('--c')),draw(L,m={}){const seen=new Set();for(const p of L){seen.add(p.id);let e=P.get(p.id);const[X,Y]=at(p.k);if(!e){e=el('div',{});P.set(p.id,e);B.append(e)}e.className='gp '+(p.c||'');if(e._h!==p.h){e.innerHTML=p.h;e._h=p.h}e.style.zIndex=p.z||5;e.style.transform=`translate(calc(var(--c)*${X}),calc(var(--c)*${Y} - ${p.dy||0} * var(--c)))`}for(const[id,e]of P)if(!seen.has(id)){P.delete(id);e.classList.add('out');setTimeout(()=>e.remove(),calm?0:300)}
   const T=new Set(m.to||[]),S=new Set(m.sel||[]),N=new Set(m.last||[]),A=new Set(m.can||[]);C.forEach((c,k)=>{c.classList.toggle('to',T.has(k));c.classList.toggle('sel',S.has(k));c.classList.toggle('last',N.has(k));c.classList.toggle('can',A.has(k))})}}};
 /* 先を読む Bot。g.mv 手の一覧／g.ap 1手進める／g.ev 評価 */
-KIT.ab=(p0,t0,g,lv)=>{const M=KIT.shuf(g.mv(p0,t0));if(M.length<2)return M[0];const win=M.find(m=>g.ap(p0,t0,m).w===t0);if(win)return win;if(lv===0&&Math.random()<.45)return M[0];const D=[1,g.d1||3,g.d2||9][lv],end=performance.now()+[60,220,520][lv];let cut=false;const f=(p,t,d,a,b,ply)=>{if(performance.now()>end){cut=true;return 0}if(d<=0)return g.ev(p,t);const L=g.mv(p,t);if(!L.length)return g.stuck?-9000+ply:0;const R=L.map(m=>g.ap(p,t,m));for(const r of R)if(r.w===t)return 9000-ply;R.sort((u,v)=>(v.s||0)-(u.s||0));for(const r of R){const v=r.w!==undefined&&r.w!==null?(r.w===2?0:-9000+ply):-f(r.p,1-t,d-1,-b,-a,ply+1);if(cut)return 0;if(v>a){a=v;if(a>=b)break}}return a};let best=M[0],ord=M;for(let d=1;d<=D;d++){let a=-1e9;const sc=[];for(const m of ord){const r=g.ap(p0,t0,m),v=(r.w!==undefined&&r.w!==null?(r.w===2?0:-9000):-f(r.p,1-t0,d-1,-1e9,-a,1))+(d===1?Math.random()*.5:0);if(cut)break;sc.push([v,m]);if(v>a)a=v}if(cut&&sc.length<2)break;if(sc.length){sc.sort((u,v)=>v[0]-u[0]);if(!cut||sc.length===ord.length)ord=sc.map(q=>q[1]);best=sc[0][1]}if(cut||a>8000)break}return best};
+KIT.ab=(p0,t0,g,lv)=>{const M=KIT.shuf(g.mv(p0,t0));if(M.length<2)return M[0];const win=M.find(m=>g.ap(p0,t0,m).w===t0);if(win&&!(KIT.soft&&Math.random()<.5))return win;if(lv===0&&KIT.oops(.45,.75))return M[0];const D=[1,g.d1||3,g.d2||9][lv],end=performance.now()+[60,220,520][lv];let cut=false;const f=(p,t,d,a,b,ply)=>{if(performance.now()>end){cut=true;return 0}if(d<=0)return g.ev(p,t);const L=g.mv(p,t);if(!L.length)return g.stuck?-9000+ply:0;const R=L.map(m=>g.ap(p,t,m));for(const r of R)if(r.w===t)return 9000-ply;R.sort((u,v)=>(v.s||0)-(u.s||0));for(const r of R){const v=r.w!==undefined&&r.w!==null?(r.w===2?0:-9000+ply):-f(r.p,1-t,d-1,-b,-a,ply+1);if(cut)return 0;if(v>a){a=v;if(a>=b)break}}return a};let best=M[0],ord=M;for(let d=1;d<=D;d++){let a=-1e9;const sc=[];for(const m of ord){const r=g.ap(p0,t0,m),v=(r.w!==undefined&&r.w!==null?(r.w===2?0:-9000):-f(r.p,1-t0,d-1,-1e9,-a,1))+(d===1?Math.random()*.5:0);if(cut)break;sc.push([v,m]);if(v>a)a=v}if(cut&&sc.length<2)break;if(sc.length){sc.sort((u,v)=>v[0]-u[0]);if(!cut||sc.length===ord.length)ord=sc.map(q=>q[1]);best=sc[0][1]}if(cut||a>8000)break}return best};
 /* 「駒を1つ選んで、行き先を押す」形のゲームをまとめて作る */
 KIT.board=(d,g)=>game({min:2,max:2,cat:'b',...d,opts:duo=>[KIT.first,...(g.opts||[]),...KIT.cols(duo),...(duo?[]:[KIT.lv])],
  init(o){return{p:g.init(o),t:KIT.ft(o),q:0,last:null,lv:+o.lv||0,rep:{},win:null}},
