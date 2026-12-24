@@ -1,0 +1,85 @@
+/* ===== 何が起きたかを、大きな文字と光で見せる =====
+   ゲームごとに「前の画面 p」と「今の画面 v」をくらべて、起きたことを見つける。
+   v は自分に見えてよい情報だけなので、かくれている札などは、ここからもれない */
+const EFF=(()=>{let L=null,F=null,W=null;
+ const box=()=>{const S=$('stage');if(L&&L.parentNode===S)return;L=el('div',{className:'fxl'});L.setAttribute('aria-hidden','true');S.append(L);W=S.firstElementChild;F=FX(W,L,['#4aa3ff','#ff5a6e'])},off=()=>{if(F)F.off();if(L)L.remove();L=F=W=null},
+ xy=q=>{if(Array.isArray(q))return q;const e=typeof q==='string'?document.querySelector('#stage '+q):q;if(!e||!L)return[0,0];const r=e.getBoundingClientRect(),b=L.getBoundingClientRect();return[r.left+r.width/2-b.left-b.width/2,r.top+r.height/2-b.top-b.height/2]},
+ cell=k=>document.querySelectorAll('#stage .gd>.gc')[k],HOT=['#ffffff','#ffd23d','#ff7a2e'],COOL=['#ffffff','#5ad1ff','#bfeaff'],
+ rest=ms=>wait(calm?Math.min(ms,650):ms);
+ const T={get fx(){return F},xy,cell,rest,
+  /* 画面を横切る、大きな文字。ok＝よいこと ng＝いやなこと gd＝守った in＝お知らせ */
+  async big(t,k='in',sub='',ms=950,y=0){L.querySelectorAll('.bm_').forEach(e=>e.remove());const e=el('div',{className:'bm_ '+k},el('b',{},t),sub?el('span',{},sub):'');if(y)e.style.top=50+y+'%';e.firstChild.style.fontSize=`min(${t.length>8?9:12.5}vmin,${Math.floor(92/Math.max(4,t.length))}cqw,64px)`;L.append(e);await rest(ms);e.classList.add('bye');setTimeout(()=>e.remove(),180)},
+  pop(q,t,k=''){const[x,y]=xy(q),e=el('div',{className:'pop_ '+k},t);e.style.left=`calc(50% + ${x}px)`;e.style.top=`calc(50% + ${y}px)`;L.append(e);setTimeout(()=>e.remove(),1080)},
+  spark(q,n=26,K=HOT,v=330){const[x,y]=xy(q);F.burst(x,y,n,K,v,{r:7,l:.65});F.ring(x,y,54,K[1],420,7)},
+  boom(q,s=.75,k='#ff9a3d'){const[x,y]=xy(q);snd('boom');F.boom(x,y,k,s)},
+  hit(q,dir=1,k='#ff4d5e'){const[x,y]=xy(q);snd('smash');F.slash(x-dir*70,y-58,x+dir*62,y+52,k,340,20);F.flash('#ff2b45',.22,240);F.burst(x,y,30,['#ffffff',k,'#ffd23d'],420,{r:8,l:.6});F.ring(x,y,80,'#ffffff',360,9);F.shake(11)},
+  guard(q,dir=1){const[x,y]=xy(q);snd('clang');F.shield(x,y,52,'#5ad1ff',820);F.ring(x,y,86,'#ffffff',420,8,40);F.burst(x+dir*34,y,34,['#ffffff','#5ad1ff','#ffd23d'],440,{a:dir>0?0:Math.PI,sp:2.6,r:7,l:.6});F.shake(5)},
+  glow(q,K=['#ffffff','#ffd23d','#9dff8a']){const[x,y]=xy(q);F.burst(x,y,22,K,210,{r:7,l:.9});F.ring(x,y,60,K[1],520,6)}};
+ const nm=(c,i)=>i===c.me?'あなた':c.names[i];
+ const at={
+ /* ---- 剣士のまあい ---- */
+ async maai(p,v,c){const l=v.lg;if(!l||p.q===v.q||v.ph==='act'&&p.ph==='end')return;const fg=i=>`.fg.f${i}`,side=i=>Math.sign(xy(fg(1-i))[0]-xy(fg(i))[0])||1,me=c.me,end=v.ph==='end'||v.over,by=l.by;
+  if(l.t==='a'||l.t==='v'){const o=1-by,d=side(by);await rest(l.t==='v'?300:120);const[x0,y0]=xy(fg(by)),[x1,y1]=xy(fg(o));F.slash(x0,y0-26,x1+d*20,y1+14,by===me?'#ffd23d':'#ff5a6e',330,22);F.speed('#ffffff',420);snd('draw');
+   if(end&&v.rw===by){await rest(150);T.hit(fg(o),d);return T.big(by===me?'一本！':'やられた…',by===me?'ok':'ng','よけられない攻撃でした',1250,9)}
+   F.burst(x1,y1,14,HOT,240,{r:6,l:.4});return T.big(by===me?'攻撃！':'攻撃がきた！',by===me?'in':'ng',`${l.c}の札が${l.n}枚。${by===me?c.names[o]+'は、受けきれるか？':l.t==='v'?'受け流す？ 下がる？':'同じ札で、受け流せます'}`,1000,9)}
+  if(l.t==='p'){T.guard(fg(by),side(by));return T.big(by===me?'受け流した！':'受け流された！',by===me?'gd':'in',by===me?`攻撃をふせぎました。そのまま、あなたの番`:`${c.names[by]}が、攻撃をふせぎました`,1150,9)}
+  if(l.t==='hit'){T.hit(fg(1-by),side(by));return T.big(by===me?'命中！':'当たった…',by===me?'ok':'ng',by===me?'一本取りました！':`${c.names[by]}の一本です`,1250,9)}
+  if(l.t==='b'){const[x,y]=xy(fg(by));F.smoke(x+side(by)*26,y+16,9);snd('draw');return T.big(by===me?'かわした！':'かわされた！',by===me?'gd':'in',`${l.c}マス 下がってよけました`,1000,9)}
+  if(l.t==='m'){const[x,y]=xy(fg(by));F.smoke(x-side(by)*l.d*18,y+20,4);T.pop(fg(by),`${l.d>0?'前へ':'後ろへ'} ${l.c}`);if(end)return T.big(v.rw===2?'引き分け':v.rw===me?'一本！':'取られた…',v.rw===2?'in':v.rw===me?'ok':'ng',v.why,1200,9)}},
+ /* ---- 九つの旗 ---- */
+ async hata(p,v,c){if(p.q===v.q||!v.last)return;const w=v.f.findIndex((g,k)=>g.w>=0&&p.f[k].w<0),col=k=>document.querySelectorAll('#stage .fc9')[k];if(w<0){T.spark(document.querySelector('#stage .nw .nc')||col(v.last.f),8,['#ffffff','#ffd23d'],130);return}const m=v.f[w].w===c.me;T.boom(col(w),.6,m?'#ffd23d':'#ff5a6e');return T.big(m?'旗を取った！':'旗を取られた…',m?'ok':'ng',`${UI.hr(v.f[w].s[v.f[w].w])}で勝ち。${nm(c,v.f[w].w)}の ${v.f.filter(g=>g.w===v.f[w].w).length}本目`,1100)},
+ /* ---- 五つの旅 ---- */
+ async tabi(p,v,c){if(p.q===v.q||!v.last)return;const l=v.last,i=l.by;if(l.t==='p'){const d=v.sc[i]-p.sc[i],k=l.c/12|0,e=document.querySelectorAll('#stage .tc')[k],z=e&&e.children[i===c.me?3:1],x2=l.c%12<3;T.spark(z||e,x2?26:12,x2?HOT:['#ffffff','#ffd23d'],x2?300:170);T.pop(z||e,x2?'倍の札！':`${d>0?'+':''}${d}点`,d>=0||x2?'ok':'ng');if(x2&&i!==c.me)snd('pop')}if(v.ph==='end'&&p.ph!=='end'||v.over)return T.big(v.over?'旅の終わり':`${v.r}回目 おわり`,'in',`あなた ${v.sm[c.me]}点　${c.names[1-c.me]} ${v.sm[1-c.me]}点`,1300)},
+ /* ---- 七つの贈りもの ---- */
+ async okuri(p,v,c){if(p.q===v.q||!v.lg)return;const l=v.lg,m=l.by===c.me;v.g.forEach((G,i)=>G.forEach((n,j)=>{if(n>p.g[i][j]&&v.ph!=='end'){const e=document.querySelectorAll('#stage .f7')[j];T.glow(e,['#ffffff',i===c.me?'#ffd23d':'#ff8fb0','#ffffff']);T.pop(e,'+'+(n-p.g[i][j]),i===c.me?'ok':'ng')}}));
+  if(v.ph==='end'&&p.ph!=='end'){const a=v.mk.filter((q,j)=>q===c.me&&p.mk[j]!==c.me).length,b=v.mk.filter((q,j)=>q===1-c.me&&p.mk[j]!==1-c.me).length;v.mk.forEach((q,j)=>{if(q>=0&&q!==p.mk[j])T.spark(document.querySelectorAll('#stage .f7')[j],20,[q===c.me?'#ffd23d':'#ff5a6e','#ffffff'],240)});snd('pair');return T.big('贈りものの結果！','in',`あなたに ${a}人、${c.names[1-c.me]}に ${b}人が振り向きました`,1500)}
+  if(l.t==='ch')return T.big(m?'もらった！':`${c.names[l.by]}が選んだ！`,m?'ok':'in',m?'残りは、相手の贈りものになります':'残りが、あなたの贈りものになります',950,9);if(!m)return T.big(['','こっそり1枚','すてる2枚','3枚から1枚','2組から1組'][l.t],'in',l.t>2?'どれか1つを選んでください':c.names[l.by]+'の行動',900,9)},
+ /* ---- 八枚の読み合い ---- */
+ async yomi(p,v,c){if(v.ph!=='show'||p.ph==='show')return;const r=v.r,A=document.querySelectorAll('#stage .vsz .yc'),w=r.w===2?-1:r.w===c.me?1:0;await rest(420);const lose=w<0?null:A[w?0:1],win=w<0?null:A[w?1:0];if(w<0){snd('clang');F.ring(0,xy(A[0])[1],90,'#ffffff',420,9);T.spark([0,xy(A[0])[1]],30)}else{T.hit(lose,w?-1:1,w?'#ffd23d':'#ff4d5e');T.glow(win)}return T.big(r.ko?w?'大逆転！':'まさか！':w<0?'引き分け':w?'勝ち！':'負け…',w<0?'in':w?'ok':'ng',r.why+(r.g>1?`　${r.g}本ぶん！`:''),1500,24)},
+ /* ---- いろかずつなぎ ---- */
+ async iro(p,v,c){const e=v.ev;if(!e||p.ev&&p.ev.q===e.q)return;const n=e.t==='pl'?v.top===e.c&&document.querySelector('#stage .ib .ic'):null,b=nm(c,e.by),me=c.me;
+  if(e.t==='one'){snd('hint',{h:2});return T.big('あと1枚！',e.by===me?'ok':'ng',b,800)}if(e.t==='hey')return T.big('言い忘れ！',e.to===me?'ng':'ok',`${nm(c,e.to)}は ${e.k}枚引きます`,1050);if(e.t==='dr'&&e.pen){F.shake(8);return T.big(`${e.k}枚引く…`,e.by===me?'ng':'in',b,950)}if(e.t!=='pl')return;
+  const txt=n?n.querySelector('b').textContent:'';T.spark(n||[0,0],12,['#ffffff','#ffd23d'],180);if(e.g){T.boom(n,e.g>2?.95:.7,'#ff7a2e');return T.big(`＋${e.g}！`,e.to===me?'ng':'ok',`${nm(c,e.to)}は ${e.g}枚引いて、1回休み`,1150)}if(v.pend>p.pend){T.boom(n,.7);return T.big(`＋${v.pend-p.pend}！`,v.t===me?'ng':'in',`たまった枚数 ${v.pend}枚`,1000)}if(e.sk!==undefined){snd('smash');return T.big('お休み！',e.sk===me?'ng':'ok',`${nm(c,e.sk)}は1回休み`,950)}if(v.dir!==p.dir){F.ring(...xy(n||[0,0]),110,'#5ad1ff',620,10);return T.big('逆まわり！','gd',v.dir>0?'→ の順番へ':'← の順番へ',900)}if(/色/.test(txt)||e.c>=104){const K=['#ff5a3d','#4a8dff','#52c257','#ffc02e'];K.forEach((k,i)=>F.ring(...xy(n||[0,0]),60+i*32,k,520,9,i*70));return T.big('色がえ！','in',['朱','藍','若草','山吹'][v.col]+'になりました',900)}},
+ /* ---- インディアンポーカー ---- */
+ async poker(p,v,c){if(v.ph!=='open'||p.ph==='open'){if(v.b[0]+v.b[1]>p.b[0]+p.b[1]&&v.r===p.r)T.spark('#iN',10,['#ffffff','#ffb84d'],150);return}const w=v.w<0?-1:v.w===c.me?1:0,H=document.querySelectorAll('#stage .hd2');if(v.why==='fold')return T.big(w?`${c.names[1-c.me]}が降りた！`:'降りました',w?'ok':'in',w?'木の実をもらいます':'賭けた木の実を渡します',1300,39);await rest(450);if(w>=0){T.hit(H[w?0:1],w?-1:1);T.glow(H[w?1:0])}else snd('clang');return T.big(w<0?'引き分け':w?'勝ち！':'負け…',w<0?'in':w?'ok':'ng',w<0?'同じ強さです':`${v.b[0]+v.b[1]}個の木の実が動きます`,1500,39)},
+ /* ---- かぶせ三目 ---- */
+ async kabu(p,v,c){const m=v.last;if(p.q===v.q||!m)return;const k=m[1],B=p.p.b[k],by=p.t;if(v.over&&v.win<2){await rest(260);const w=v.win,L3=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].find(l=>l.every(q=>v.p.b[q].length&&v.p.b[q].at(-1)[0]===w));if(L3){const a=xy(cell(L3[0])),b=xy(cell(L3[2]));L3.forEach(q=>T.spark(cell(q),16));F.slash(...a,...b,'#ffd23d',620,26)}return T.big('3つそろった！',w===c.me?'ok':'ng',nm(c,w)+'が、そろえました',1100)}if(B.length){const o=B.at(-1)[0];F.shake(5);T.spark(cell(k),20,['#ffffff','#ffd23d'],240);if(o!==by){snd('pop');return T.big(by===c.me?'かぶせた！':'かぶせられた！',by===c.me?'ok':'ng','',750,26)}}},
+ /* ---- ちび将棋 ---- */
+ async chibi(p,v,c){const m=v.last;if(p.q===v.q||!m)return;const k=m[1],by=p.t,I=by===c.me,q=typeof m[0]==='number'?p.p.b[k]:null,NM=UI.shogi.NM,now=v.p.b[k];if(v.over&&v.win<2){await rest(200);if(q&&q[1]==='K'){T.boom(cell(k),1);return T.big('王をつかまえた！',v.win===c.me?'ok':'ng',nm(c,v.win)+'の勝ち',1200)}if(now&&now[1]==='K'&&v.win===by){T.glow(cell(k));return T.big('王がたどり着いた！',I?'ok':'ng','向こうのはしに着いたので勝ち',1200)}return}
+  const kk=v.p.b.findIndex(z=>z&&z[0]===1-by&&z[1]==='K'),chk=kk>=0&&UI.shogi.hit(v.p.b,kk,by),was=typeof m[0]==='number'&&p.p.b[m[0]],up=was&&was[1]==='P'&&now&&now[1]==='T';if(q)T.hit(cell(k),I?1:-1,I?'#ffd23d':'#ff4d5e');if(chk){snd('bang');F.ring(...xy(cell(kk)),70,'#ff4d5e',600,9);return T.big('王手！',I?'ok':'ng',q?`「${NM[q[1]]}」も取りました`:I?'相手の王をねらっています':'王が取られそうです！',950,28)}if(q)return T.big(I?`「${NM[q[1]]}」を取った！`:`「${NM[q[1]]}」を取られた！`,I?'ok':'ng',up?'「歩」は「と」に成りました':'',850,28);if(up){T.glow(cell(k));return T.big('成った！',I?'ok':'ng','「歩」が「と」になりました',800,28)}},
+ /* ---- 三段のり ---- */
+ async nori(p,v,c){const m=v.last;if(p.q===v.q||!m)return;const by=p.t,I=by===c.me;if(m[1]===-9){T.glow(cell(m[0]));return T.big('ゴール！',I?'ok':'ng',nm(c,by)+'が、先に抜けました',1200)}const B=p.p.b[m[1]];if(B.length&&B.at(-1)[0]!==by){T.spark(cell(m[1]),22,I?HOT:['#ffffff','#ff8fa0'],260);F.shake(6);snd('pop');return T.big(I?'上に乗って止めた！':'上に乗られた！',I?'ok':'ng','下になった駒は、動けません',850,30)}},
+ /* ---- おしだし ---- */
+ async oshi(p,v,c){if(p.q===v.q||!v.last)return;const a=v.p.c,b=p.p.c,o=[0,1].find(i=>a[i]>b[i]);F.shake(4);if(o===undefined)return;const ids=new Set(v.p.b.filter(Boolean).map(q=>q[1])),k=p.p.b.findIndex(q=>q&&!ids.has(q[1])),good=o!==c.me;T.boom(cell(k),.8,good?'#ffd23d':'#ff5a6e');return T.big(good?'落とした！':'落とされた！',good?'ok':'ng',a[o]>1?good?'これで勝ちです':'これで負けです':'あと1つで決まり',1050)},
+ /* ---- よっつそろえ ---- */
+ async yon(p,v,c){if(p.q===v.q)return;if(v.w){await rest(200);v.w.forEach((k,i)=>setTimeout(()=>{if(L)T.spark(cell(k),18)},i*110));const w=p.t;return T.big('4つそろった！',w===c.me?'ok':'ng',nm(c,w)+'が、そろえました',1300)}if(v.ph==='put'&&p.ph==='give'&&v.t===c.me){T.glow('.cur');T.pop('.cur','この駒を置いてね','ok')}},
+ /* ---- 王冠めぐり ---- */
+ async kan(p,v,c){const l=v.last;if(p.q===v.q||!l||l.t!=='mv')return;const d=v.sc[l.by]-p.sc[l.by],I=l.by===c.me;await rest(200);T.pop(cell(l.k),`+${d}点`,I?'ok':'ng');T.spark(cell(l.k),l.fl?26:10,I?HOT:['#ffffff','#ff8fa0'],l.fl?300:160);if(l.fl){F.shake(6);return T.big(I?'裏返した！':'裏返された！',I?'ok':'ng','騎士の力で、相手の陣地をうばいました',950,28)}if(d>=15)return T.big('大きな陣地！',I?'ok':'ng',`+${d}点（${nm(c,l.by)}）`,850,28)},
+ /* ---- おばけだまし ---- */
+ async obake(p,v,c){const l=v.last;if(p.q===v.q||!l||v.ph!=='play'||p.ph!=='play')return;const by=p.t,I=by===c.me;if(l.k===-9||v.over&&v.g.some(g=>g.k===-2)){return T.big('だっしゅつ成功！',I?'ok':'ng','よいおばけが、出口から出ました',1200)}if(l.c){const[x,y]=xy(cell(l.k));F.smoke(x,y,12,l.v?'#cfeaff':'#ffc7cf');T.spark(cell(l.k),24,l.v?COOL:['#ffffff','#ff4d5e'],280);return T.big(l.v?'よいおばけ！':'わるいおばけ！',I===!!l.v?'ok':'ng',I?l.v?'つかまえました！':'つかまえてしまいました…':l.v?'取られてしまいました…':'相手に取らせました！',1150)}},
+ /* ---- かどつなぎ ---- */
+ async kado(p,v,c){if(p.q===v.q||!v.last)return;const l=v.last,I=l.by===c.me,n=l.c.length,G=l.c.map(cell).filter(Boolean),m=G[G.length>>1];if(m){G.forEach(e=>F.burst(...xy(e),3,['#ffffff',I?'#ffd23d':'#ff8fa0'],90,{r:5,l:.5}));T.pop(m,`+${n}マス`,I?'ok':'ng')}for(const i of[0,1])if(v.ps[i]&&!p.ps[i]&&!v.over)return T.big(i===c.me?'もう置けない…':`${c.names[i]}は、もう置けない`,i===c.me?'ng':'ok',i===c.me?'相手が置き終わるまで待ちます':'つづけて置けます',1000)},
+ /* ---- リバーシ ---- */
+ async reversi(p,v,c){if(p.q===v.q||v.un<p.un)return;let n=0;for(let i=0;i<64;i++)if(p.b[i]!=='.'&&p.b[i]!==v.b[i])n++;const l=v.last,I=p.t===c.me,e=document.querySelectorAll('#stage .sq')[l];if(l<0||!n)return;const far=[...v.b].reduce((m,q,i)=>p.b[i]!=='.'&&p.b[i]!==q?Math.max(m,Math.abs((l&7)-(i&7)),Math.abs((l>>3)-(i>>3))):m,0);await rest(200+far*70);T.pop(e,`${n}枚`,I?'ok':'ng');const cn=[0,7,56,63].includes(l);if(cn||n>=7){T.spark(e,30,I?HOT:['#ffffff','#ff8fa0'],300);snd('pair');return T.big(cn?'角を取った！':`${n}枚 裏返した！`,I?'ok':'ng',cn?`${nm(c,p.t)}　もう裏返されません`:nm(c,p.t),950)}if(v.pass&&!v.over)return T.big('パス','in',`${nm(c,1-v.t)}は、置ける所がありません`,900)},
+ /* ---- マンカラ ---- */
+ mancala:Object.assign(async(p,v,c)=>{const l=v.last;if(p.q===v.q||!l)return;const I=l.by===c.me,g='.goal'+(I?'.my':':not(.my)');if(l.cap){const G=I===(c.me===0)?6:13,n=v.b[G]-p.b[G]-l.path.filter(q=>q===G).length;T.spark(g,34,I?HOT:['#ffffff','#ff8fa0'],320);snd('pair');return T.big(I?'横取り！':'横取りされた！',I?'ok':'ng',l.end?`${I?'あなた':c.names[l.by]}のゴールへ`:`${n}個が、${I?'あなた':c.names[l.by]}のゴールへ`,1100)}if(l.again&&!v.over){T.glow(g);return T.big('ぴったりゴール！',I?'ok':'ng',`${nm(c,l.by)}は、もう1回`,850)}},{late:true}),
+ /* ---- 神経衰弱 ---- */
+ memory:Object.assign(async(p,v,c)=>{if(v.ph!=='s'||p.ph==='s')return;const E=v.up.map(k=>document.querySelectorAll('#stage .mc')[k]),m=v.c[v.up[0]]%13===v.c[v.up[1]]%13,I=v.t===c.me;if(m){E.forEach(e=>T.spark(e,20));return T.big('ペア！',I?'ok':'in',c.names.length>1?nm(c,v.t):'',620)}E.forEach(e=>T.pop(e,'✕','ng'));return rest(350)},{late:true}),
+ /* ---- ババ抜き・ジジ抜き ---- */
+ baba:null,jiji:null,
+ /* ---- ヒット＆ブロー ---- */
+ async hitblow(p,v,c){const G=v.g.find((g,k)=>g.length>p.g[k].length),l=G&&G.at(-1);if(!l)return;if(l.h===v.n){F.confetti(70);return T.big('大当たり！','ok','全部の場所と色が合いました',1200)}if(l.h>=0&&l.b>=0)T.pop([0,0],`ヒット ${l.h}　ブロー ${l.b}`,l.h+l.b?'ok':'')},
+ /* ---- 玉わけ ---- */
+ async tama(p,v,c){if(!p.b||p.b.length!==v.b.length)return;const ok=t=>t.length===v.h&&new Set(t).size===1,k=v.b.findIndex((t,i)=>ok(t)&&!ok(p.b[i]));if(k<0)return;await rest(350);const e=document.querySelectorAll('#stage .tu')[k];if(!e)return;T.spark(e,30);T.pop(e,'そろった！','ok');if(v.over){F.confetti(80);return T.big('クリア！','ok','',1100)}},
+ /* ---- エアホッケー ---- */
+ async hockey(p,v,c){const w=[0,1].find(i=>v.sc[i]>p.sc[i]);if(w===undefined)return;const I=w===c.me,lo=c.opt.m==='local';F.shake(12);F.speed('#ffffff',600);T.big('ゴール！',lo||I?'ok':'ng',lo?`${w?'奥':'手前'}の得点`:`${nm(c,w)}　${v.sc[c.me]} 対 ${v.sc[1-c.me]}`,850)},
+ /* ---- 気持ちを合わせるゲーム ---- */
+ async tele(p,v,c){if(v.ph!=='o'||p.ph==='o')return;const m=v.my===v.ot;if(m){F.confetti(46);F.ring(0,0,140,'#ff8fb0',620,12)}return T.big(m?'ぴったり！':'すれちがい…',m?'ok':'ng',m?'ふたりの答えが同じです':'今回は、ちがう答えでした',1050)},
+ async draw(p,v,c){if(v.ph!=='o'||p.ph==='o')return;if(v.ok)F.confetti(70);return T.big(v.ok?'正解！':'時間切れ…',v.ok?'ok':'ng',v.w?`答えは「${v.w}」`:'',1200)},
+ async kazu(p,v,c){if(v.ph!=='r'||p.ph!=='o')return;const m=!v.bad.length;if(m)F.confetti(70);else F.shake(8);return T.big(m?'大成功！':'ずれていた…',m?'ok':'ng',m?'小さい順に、ならびました':'赤い所の順番がちがいました',1150)},
+ async hari(p,v,c){if(v.ph!=='o'||p.ph==='o')return;const n=v.hist[v.k]|0;if(n>=3)F.confetti(n===4?80:40);return T.big(['はずれ…','','おしい！','近い！','どまんなか！'][n]||`${n}点！`,n?n>2?'ok':'in':'ng',`+${n}点`,1100)},
+ async damaru(p,v,c){const e=v.ev;if(!e||p.ev&&p.ev.q===e.q)return;if(e.t==='ng'){F.shake(12);F.flash('#ff2b45',.3,320);snd('smash');return T.big('ミス！','ng',`もっと小さい札がありました。残りのハート ${v.life}`,1200)}T.spark('.dt',e.t==='st'?26:14,COOL,220);if(v.clr>p.clr){F.confetti(60);return T.big('レベルクリア！','ok',`レベル${v.clr}まで成功`,1200)}if(e.t==='st')return T.big('せーの！','gd','いっしょに出しました',800)},
+ async kotoba(p,v,c){if(v.over&&!p.over){if(v.hit)F.confetti(90);return T.big(v.hit?'出会えた！':'時間切れ…',v.hit?'ok':'ng',v.hit?`「${v.L.at(-1)[0]}」`:'',1300)}if(v.L.length>p.L.length&&p.L.length)return T.big('まだちがう！','in',v.L.at(-1).join(' と '),1000)}
+ };
+ const bb=Object.assign(async(p,v,c)=>{const e=v.ev;if(!e||p.ev&&p.ev.q===e.q){return}const I=e.to===c.me,j=c.gid==='baba'&&e.c===52;if(j){if(I){F.flash('#5a1a8a',.4,420);F.shake(9);await T.big('ババを引いた！','ng','ジョーカーが来てしまいました…',1100)}else if(e.from===c.me){F.confetti(30);await T.big('ババがわたった！','ok',`${c.names[e.to]}が、ジョーカーを引きました`,1100)}}else if(e.pair&&I){T.spark('#bH',26);await T.big('ペア！','ok','同じ数字の札を捨てました',650)}for(const i of v.out)if(!p.out.includes(i)&&!v.over)await T.big(i===c.me?'あがり！':`${c.names[i]}が あがり！`,i===c.me?'ok':'in','',1000)},{late:true});at.baba=at.jiji=bb;
+ return{at,off,async run(x,E,p,v){try{box();await E(p,v,{me:x.me,names:x.names,opt:x.opt,gid:x.gid})}catch(e){console.error(e)}},end(x,r){try{if(!x||calm)return;box();if(r==='w')F.confetti(130);else if(r==='l')F.flash('#0b1030',.45,900)}catch(e){}}}})();
