@@ -26,6 +26,8 @@ const SE={
  /* 札を置く「パサッ、トン」 */
  put(o){air(4200,1300,.06,.36,{...o,atk:.003,q:.6});ring(128,[[1,1,.07],[2.1,.4,.04]],.34,{...o,at:(o.at||0)+.012})},
  turn(o){air(2400,6000,.07,.3,{...o,q:.8,atk:.025});air(3400,1500,.04,.24,{...o,at:(o.at||0)+.12,atk:.002});ring(150,[[1,1,.05]],.2,{...o,at:(o.at||0)+.125})},
+ /* 指が指にふれる「ぺちっ」 */
+ tap(o){air(2600,900,.035,.34,{...o,atk:.001,q:.7});ring(240+18*(o.i||0),[[1,1,.05],[1.9,.35,.025]],.4,{...o,rev:.14,bend:1.25})},
  /* 切りまぜる「パララララッ、トン」 */
  mix(o){const n=26;for(let i=0;i<n;i++){const u=i/n,at=.04+.5*(1-(1-u)**1.55);air(2700+1500*u,1700,.022,.14+.12*Math.sin(u*Math.PI),{at,atk:.001,q:1.3,pan:(i%2?.25:-.25)})}air(900,3600,.2,.2,{at:.56,atk:.13,q:.6});SE.put({at:.78,v:1})},
  deal(o){SE.draw({...o,at:o.at||0});SE.put({...o,at:(o.at||0)+.13})},
@@ -52,5 +54,5 @@ const SE={
  win(){[0,2,3,5].forEach((k,i)=>ring(nt(523,k),MAR,.27,{at:i*.105,rev:.45}));[3,5,7].forEach(k=>ring(nt(523,k),GLS,.11,{at:.47,rev:.6}))},
  lose(){[4,3,1,0].forEach((k,i)=>ring(nt(294,k),MAR,.24,{at:i*.16,rev:.45}))}};
 /* 音どうしの大きさをそろえる倍率 */
-const LV={tube:1.35,lift:1.6,disc:1.9,flip:2.4,tick:1.7,bead:1.8,store:1.5,scoop:1.5,peg:1.8,puck:1.9,wall:2.3,pop:2.2,put:1.6,draw:1.25,turn:1.3,deal:1.1,nut:1.3};
+const LV={tap:2.1,tube:1.35,lift:1.6,disc:1.9,flip:2.4,tick:1.7,bead:1.8,store:1.5,scoop:1.5,peg:1.8,puck:1.9,wall:2.3,pop:2.2,put:1.6,draw:1.25,turn:1.3,deal:1.1,nut:1.3};
 const snd=(k,o={})=>{if(AC&&SET.vol&&SE[k]){KV=LV[k]||1;SE[k](o);KV=1}};
