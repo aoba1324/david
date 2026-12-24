@@ -17,8 +17,16 @@ T=[[1]*4+mix(4,3,S(i/10)) for i in range(11)]
 H=[[0]*11]
 for y,p in((0,.52),(.80,0),(0,-.55),(-.80,0)):
     for i in range(1,9):t=S(i/8);H.append([y*t,p*t]+[0]*9)
+# 腕つき（パンパンバトル）：0 横向きの平手 →7 甲 / 8〜 銃 / 15〜 にぎる / 22〜 包む / 29〜 ひらく
+def W8(a,b,t):
+    w=[0]*8;w[a]+=1-t;w[b]+=t;return w
+A=[[.02]*4+W8(7,7,0)+[.12,-1.5*(1-S(i/7))] for i in range(8)]
+for i in range(1,8):t=S(i/7);A.append([.02*(1-t),t,t,t]+W8(7,2,t)+[.12+.88*t,0])
+for i in range(1,8):t=S(i/7);A.append([.02+.98*t]*4+W8(7,5,t)+[.12,0])
+for i in range(1,8):t=S(i/7);A.append([.02+x*t for x in(.30,.34,.38,.40)]+W8(7,1,t*.45)+[.12+.7*t,0])
+for i in range(1,8):t=S(i/7);A.append([.02*(1-t)]*4+W8(7,2,t)+[.12+1.1*t,0])
 out={}
-for nm,v,W,Hh,sc,cx,cy,rows,cols,m,ms in(('b','B',292,480,20,-1.75,8.4,B,7,6,1),('p','P',292,480,20,1.75,8.4,P,6,6,1),('t','T',360,350,20,-2.0,2.2,T,4,6,1),('h','H',340,360,17.6,0,-1.55,H,6,7,4)):
+for nm,v,W,Hh,sc,cx,cy,rows,cols,m,ms in(('a','B',270,585,18,-1.6,3.3,A,9,6,1),('b','B',292,480,20,-1.75,8.4,B,7,6,1),('p','P',292,480,20,1.75,8.4,P,6,6,1),('t','T',360,350,20,-2.0,2.2,T,4,6,1),('h','H',340,360,17.6,0,-1.55,H,6,7,4)):
     F=R(v,W,Hh,sc,cx,cy,rows,m);n=len(F);r=-(-n//cols);sh=Image.new('RGBA',(W*cols,Hh*r))
     for i,f in enumerate(F):sh.paste(Image.fromarray(f),(i%cols*W,i//cols*Hh))
     sh.save(f'../asobi/site/te/{nm}.webp',quality=80,alpha_quality=88,method=6)

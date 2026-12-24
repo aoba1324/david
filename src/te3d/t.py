@@ -1,6 +1,7 @@
 import subprocess as sp,numpy as np,sys
 from PIL import Image
 def R(view,W,H,S,cx,cy,rows,sl=0):
+    rows=[(list(r)+[0]*12)[:12]+[1,0] if len(r)<14 else r for r in rows]
     t='\n'.join(' '.join(map(str,r)) for r in rows);h=len(rows)//2 or 1
     ps=[sp.Popen(['./hand',view,str(W),str(H),str(S),str(cx),str(cy),str(sl)],stdin=sp.PIPE,stdout=sp.PIPE) for _ in range(2 if len(rows)>1 else 1)]
     import threading;out=[None]*2
