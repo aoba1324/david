@@ -6,7 +6,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),calm=matchMedia('(prefers-reduce
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('asobi-'+k));return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('asobi-'+k,JSON.stringify(v));return true}catch(e){return false}}};
 const ses={get(k){try{return JSON.parse(sessionStorage.getItem('asobi-'+k))}catch(e){return null}},set(k,v){try{v===null?sessionStorage.removeItem('asobi-'+k):sessionStorage.setItem('asobi-'+k,JSON.stringify(v))}catch(e){}}};
 const rid=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return[...a].map(v=>(v%36).toString(36)).join('')},okId=s=>typeof s==='string'&&/^[a-z0-9]{8,24}$/.test(s);
-const txt=(s,n=8)=>String(s==null?'':s).replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e<>]/g,'').trim().slice(0,n);
+const txt=(s,n=12)=>String(s==null?'':s).replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e<>]/g,'').trim().slice(0,n);
 let PID=store.get('pid','');if(!okId(PID)){PID=rid(14);store.set('pid',PID)}
 const SET=Object.assign({name:'',vol:70,net:'N',keep:100,opt:{}},store.get('set',{}));SET.name=txt(SET.name);if(!SET.opt||typeof SET.opt!=='object')SET.opt={};const saveSet=()=>store.set('set',SET),myName=()=>SET.name||'わたし';
 let tt=0;function toast(s){const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
