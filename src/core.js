@@ -10,6 +10,7 @@ const txt=(s,n=12)=>String(s==null?'':s).replace(/[\u0000-\u001f\u200b-\u200f\u2
 let PID=store.get('pid','');if(!okId(PID)){PID=rid(14);store.set('pid',PID)}
 const SET=Object.assign({name:'',vol:70,net:'N',keep:100,opt:{}},store.get('set',{}));SET.name=txt(SET.name);if(!SET.opt||typeof SET.opt!=='object')SET.opt={};const saveSet=()=>store.set('set',SET),myName=()=>SET.name||'わたし';
 let tt=0;function toast(s){const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+const hms=t=>`${t/60|0}:${String(t%60).padStart(2,'0')}`;
 /* 記録 */
 let RECS=(Array.isArray(store.get('rec',[]))?store.get('rec',[]):[]).map(fixRec).filter(Boolean);
 function fixRec(r){if(!r||!okId(r.id)||!G0(r.g)||!['w','l','d'].includes(r.r)||!Number.isFinite(r.at))return null;return{id:r.id,g:r.g,at:r.at,r:r.r,k:Number.isFinite(r.k)?r.k|0:0,n:Number.isFinite(r.n)?r.n|0:2,c:[1,2].includes(r.c)?r.c:0,s:Number.isFinite(r.s)?Math.max(0,r.s|0):0,u:okId(r.u)?r.u:'',un:txt(r.un)}}

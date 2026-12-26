@@ -40,6 +40,8 @@ const SE={
  /* 切りまぜる「パララララッ、トン」 */
  mix(o){const n=26;for(let i=0;i<n;i++){const u=i/n,at=.04+.5*(1-(1-u)**1.55);air(2700+1500*u,1700,.022,.14+.12*Math.sin(u*Math.PI),{at,atk:.001,q:1.3,pan:(i%2?.25:-.25)})}air(900,3600,.2,.2,{at:.56,atk:.13,q:.6});SE.put({at:.78,v:1})},
  deal(o){SE.draw({...o,at:o.at||0});SE.put({...o,at:(o.at||0)+.13})},
+ /* パズルのピースがはまる「カチッ、ポン」。進むほど高くなる */
+ fit(o){const n=Math.min(8,(o.k||0)*9|0);ring(1750,[[1,1,.02],[1.7,.6,.013],[2.9,.3,.009]],.34,{...o,rev:.12});air(5200,2400,.014,.3,{...o,atk:.001});ring(168,[[1,1,.06],[2.2,.4,.03]],.42,{...o,at:.012,rev:.14});ring(nt(523,n),MAR,(o.n>1?.26:.18),{...o,at:.03,rev:.36});if(o.n>3)ring(nt(523,Math.min(10,n+2)),MAR,.2,{...o,at:.1,rev:.4})},
  pair(o){SE.put(o);ring(nt(523,2),MAR,.24,{...o,at:.05,rev:.35});ring(nt(523,5),MAR,.26,{...o,at:.14,rev:.4})},
  /* ガラス玉。n は、すでに入っている数。多いほど玉どうしの音が増える */
  bead(o){const n=o.n||0,k=o.i||0,f=nt(1180,k%8)*jit(.02);ring(f,BEAD,.24,{...o,rev:.26});ring(210,[[1,1,.07],[2.3,.4,.035]],.32,{...o,rev:.2});for(let i=0;i<Math.min(3,n);i++)ring(f*(1.12+.21*i),BEAD,.085/(i*.5+1),{...o,at:(o.at||0)+.028+.026*i+Math.random()*.012,rev:.2})},
@@ -63,5 +65,5 @@ const SE={
  win(){[0,2,3,5].forEach((k,i)=>ring(nt(523,k),MAR,.27,{at:i*.105,rev:.45}));[3,5,7].forEach(k=>ring(nt(523,k),GLS,.11,{at:.47,rev:.6}))},
  lose(){[4,3,1,0].forEach((k,i)=>ring(nt(294,k),MAR,.24,{at:i*.16,rev:.45}))}};
 /* 音どうしの大きさをそろえる倍率 */
-const LV={clap:1.5,bang:1.2,aegis:1.5,clang:1.2,charge:1.5,beam:1.1,boom:1.1,smash:1.3,tap:2.1,tube:1.35,lift:1.6,disc:1.9,flip:2.4,tick:1.7,bead:1.8,store:1.5,scoop:1.5,peg:1.8,puck:1.9,wall:2.3,pop:2.2,put:1.6,draw:1.25,turn:1.3,deal:1.1,nut:1.3};
+const LV={clap:1.5,bang:1.2,aegis:1.5,clang:1.2,charge:1.5,beam:1.1,boom:1.1,smash:1.3,tap:2.1,tube:1.35,lift:1.6,disc:1.9,flip:2.4,tick:1.7,bead:1.8,store:1.5,scoop:1.5,peg:1.8,puck:1.9,wall:2.3,pop:2.2,put:1.6,draw:1.25,turn:1.3,deal:1.1,nut:1.3,fit:1.4};
 const snd=(k,o={})=>{if(AC&&SET.vol&&SE[k]){KV=LV[k]||1;SE[k](o);KV=1}};
